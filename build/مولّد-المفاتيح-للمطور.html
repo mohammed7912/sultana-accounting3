@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مولّد مفاتيح — السلطنة (خاص بالمطوّر)</title>
+<style>body{font-family:Tahoma,sans-serif;background:#2a0f1f;color:#fff;margin:0;padding:24px;direction:rtl}
+.box{max-width:620px;margin:auto;background:#fff;color:#1f1a22;border-radius:14px;padding:22px}
+h1{color:#8a1c4a;margin:0 0 4px;font-size:22px}label{display:block;font-weight:700;margin:12px 0 4px;font-size:14px}
+input,select{width:100%;padding:9px;border:1px solid #ddd;border-radius:8px;box-sizing:border-box;font:inherit}
+button{background:#8a1c4a;color:#fff;border:0;border-radius:9px;padding:12px 18px;font-size:16px;cursor:pointer;margin-top:16px;width:100%}
+.out{margin-top:16px;background:#faf3f6;border:1px dashed #8a1c4a;border-radius:10px;padding:12px;word-break:break-all;direction:ltr;font-family:monospace;font-size:13px;display:none}
+.row{display:flex;gap:10px}.row>*{flex:1}.warn{background:#fff5e6;color:#b45309;padding:10px;border-radius:8px;font-size:13px;margin-top:10px}
+.sec{background:#fdecea;color:#b42318;padding:10px;border-radius:8px;font-size:13px;margin-bottom:14px}
+small{color:#6d6470}</style></head><body>
+<div class="box"><h1>مولّد مفاتيح التفعيل — السلطنة</h1><p><small>خاص بالمطوّر فقط — لا تسلّم هذا الملف للعملاء.</small></p>
+<div class="sec">هذا الملف يحمل مفتاح التوقيع الخاص. من يملكه يستطيع إصدار مفاتيح لأي جهاز. احفظه في مكان آمن ولا توزّعه.</div>
+<label>اسم المنشأة / العميل</label><input id="n" placeholder="مثال: صيدلية النور">
+<label>رقم الجهاز (ينسخه العميل من شاشة التفعيل)</label><input id="d" placeholder="XXXX-XXXX-XXXX-XXXX" style="direction:ltr">
+<div class="row"><div><label>نوع الترخيص</label><select id="mode" onchange="document.getElementById('ex').style.display=this.value=='date'?'block':'none'"><option value="perp">دائم (بلا انتهاء)</option><option value="date">ينتهي بتاريخ</option></select></div>
+<div id="ex" style="display:none"><label>تاريخ الانتهاء</label><input type="date" id="x"></div></div>
+<label>الإصدار / الوصف (اختياري)</label><input id="e" placeholder="النسخة الكاملة">
+<button onclick="gen()">توليد المفتاح وملف الترخيص</button>
+<div class="warn" id="warn" style="display:none"></div>
+<div class="out" id="out"></div></div>
+<script>
+const PRV={"kty": "EC", "crv": "P-256", "d": "fcQYqRS3RQ5UzaHOmk-7L_QkMdP8l1InSxe67s5h9ew", "x": "7AbzWxQ4M7WASoSaRTsIMx6udPu3PxRtBhetZp3wMWQ", "y": "9u5VCLoFV4Y2he3ElnX38RFYDAkR40k3McHcfbsoMY8"};
+const B32A='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+function b32enc(b){let bits=0,v=0,o='';for(const x of b){v=(v<<8)|x;bits+=8;while(bits>=5){o+=B32A[(v>>>(bits-5))&31];bits-=5}}if(bits)o+=B32A[(v<<(5-bits))&31];return o}
+function dl(name,txt){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download=name;a.click()}
+async function gen(){const n=n1.value.trim();const d=dd.value.toUpperCase().replace(/[^A-Z0-9]/g,'');const warn=document.getElementById('warn');warn.style.display='none';
+ if(!n){warn.textContent='أدخل اسم المنشأة';warn.style.display='block';return}
+ if(d.length<8){warn.textContent='أدخل رقم جهاز صحيح (16 خانة)';warn.style.display='block';return}
+ const mode=document.getElementById('mode').value;let x='';if(mode=='date'){x=document.getElementById('x').value;if(!x){warn.textContent='اختر تاريخ الانتهاء';warn.style.display='block';return}}
+ const payload={n,d,x,e:document.getElementById('e').value.trim(),s:Date.now().toString(36)};
+ const bytes=new TextEncoder().encode(JSON.stringify(payload));
+ const key=await crypto.subtle.importKey('jwk',PRV,{name:'ECDSA',namedCurve:'P-256'},false,['sign']);
+ const sig=new Uint8Array(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},key,bytes));
+ const keyStr='SULT'+b32enc(bytes)+'~'+b32enc(sig);
+ const out=document.getElementById('out');out.style.display='block';
+ out.innerHTML='<b style="color:#8a1c4a">المفتاح للعميل:</b><br>'+keyStr+'<br><br><button style="width:auto;margin:0;padding:8px 14px" onclick="navigator.clipboard.writeText(`'+keyStr+'`);this.textContent=\'تم النسخ\'">نسخ المفتاح</button> <button style="width:auto;margin:0;padding:8px 14px;background:#3f7d3a" onclick="dl(\''+n.replace(/[^؀-ۿ\w ]/g,'')+'.lic\',`'+keyStr+'`)">تنزيل ملف .lic</button>';
+}
+const n1=document.getElementById('n'),dd=document.getElementById('d');
+</script></body></html>

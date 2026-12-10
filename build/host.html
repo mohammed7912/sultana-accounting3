@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;font-family:Tahoma,"Segoe UI",sans-serif}
+body{background:#2a0f1f;color:#f3e6ec;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:22px;text-align:center}
+.logo{width:64px;height:64px;border-radius:16px;overflow:hidden}.logo img{width:100%;height:100%;object-fit:cover}
+h1{font-size:20px}.u{background:#3d1730;padding:9px 14px;border-radius:10px;direction:ltr;font-size:17px;font-family:monospace}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#6bd06b;margin-inline-end:6px}
+.row{display:flex;gap:10px;margin-top:6px;align-items:center;flex-wrap:wrap;justify-content:center}
+button{border:0;border-radius:10px;padding:11px 18px;font-size:14px;cursor:pointer;font-weight:700}
+.p{background:#f3e6ec;color:#2a0f1f}.g{background:#3f7d3a;color:#fff}.r{background:transparent;color:#e7a;border:1px solid #e7a}
+input{border:0;border-radius:8px;padding:9px;width:90px;text-align:center;direction:ltr;font-size:15px}
+small{opacity:.7;line-height:1.7;max-width:460px}
+.box{background:#3d1730;border-radius:12px;padding:12px 16px;margin-top:4px}
+</style></head><body>
+<div class="logo"><img src="icon.png" alt=""></div>
+<h1>السلطنة للحسابات والمبيعات</h1>
+<p><span class="dot"></span>الخادم يعمل — البرنامج مفتوح في المتصفح</p>
+<div class="u" id="u">...</div>
+<div class="row"><button class="g" id="open">فتح في المتصفح</button><button class="p" id="hide">إخفاء النافذة</button></div>
+<div class="box"><div style="margin-bottom:6px">رقم المنفذ</div><div class="row"><input id="port" type="number" min="1024" max="65535"><button class="p" id="setport">حفظ وإعادة التشغيل</button></div><small id="pnote"></small></div>
+<button class="r" id="quit" style="margin-top:4px">إيقاف البرنامج وإغلاق الخادم</button>
+<small>أبقِ هذه النافذة (أو أيقونة شريط المهام) مفتوحة أثناء العمل. إغلاقها يوقف الخادم. البيانات محفوظة على هذا الجهاز وتبقى بعد إغلاق المتصفح.</small>
+<script>
+let info={};
+async function refresh(){info=await host.info();document.getElementById('u').textContent=info.url;document.getElementById('port').value=info.wanted;
+ document.getElementById('pnote').textContent=info.port!==info.wanted?('المنفذ '+info.wanted+' مشغول — يعمل حالياً على '+info.port):'';}
+document.getElementById('open').onclick=()=>host.open();
+document.getElementById('hide').onclick=()=>host.hide();
+document.getElementById('quit').onclick=()=>host.quit();
+document.getElementById('setport').onclick=async()=>{const v=document.getElementById('port').value;const r=await host.setPort(v);if(r&&!r.ok)document.getElementById('pnote').textContent=r.msg;};
+refresh();
+</script></body></html>

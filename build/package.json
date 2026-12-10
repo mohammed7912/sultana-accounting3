@@ -1,0 +1,47 @@
+{
+  "name": "sultana-accounting",
+  "productName": "السلطنة للحسابات والمخزون",
+  "version": "4.1.0",
+  "description": "السلطنة للحسابات والمبيعات والمخزون",
+  "author": "Mohammed Elrasheed",
+  "main": "main.js",
+  "scripts": {
+    "dist": "electron-builder --win nsis --x64"
+  },
+  "build": {
+    "appId": "com.sultana.accounting",
+    "productName": "السلطنة للحسابات والمخزون",
+    "executableName": "Sultana",
+    "artifactName": "Sultana-Accounting-Setup-${version}.exe",
+    "files": [
+      "main.js",
+      "server.js",
+      "preload.js",
+      "host.html",
+      "app.html",
+      "icon.png",
+      "icon.ico"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "icon.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "السلطنة للحسابات",
+      "installerIcon": "icon.ico",
+      "uninstallerIcon": "icon.ico",
+      "language": "1025",
+      "deleteAppDataOnUninstall": false
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  }
+}

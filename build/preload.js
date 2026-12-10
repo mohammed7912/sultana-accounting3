@@ -1,0 +1,8 @@
+const { contextBridge, ipcRenderer } = require('electron');
+contextBridge.exposeInMainWorld('host', {
+  open: () => ipcRenderer.invoke('open-browser'),
+  info: () => ipcRenderer.invoke('get-info'),
+  hide: () => ipcRenderer.invoke('hide'),
+  quit: () => ipcRenderer.invoke('quit'),
+  setPort: (p) => ipcRenderer.invoke('set-port', p)
+});
