@@ -3,10 +3,8 @@ name: بناء تطبيق أندرويد (APK)
 on:
   push:
     branches: [ main ]
-    paths: [ 'mobile/**', '.github/workflows/android.yml' ]
+    tags: [ 'v*' ]
   workflow_dispatch:        # تشغيل يدوي من تبويب Actions
-  push:
-    tags: [ 'v*' ]          # عند رفع وسم مثل v4.1.0 يُنشأ Release بالـ APK
 
 jobs:
   build:
