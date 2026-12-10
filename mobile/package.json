@@ -1,0 +1,11 @@
+{
+  "name": "sultana-accounting-mobile",
+  "version": "4.1.0",
+  "description": "السلطنة للحسابات والمبيعات المتكامل - تطبيق أندرويد",
+  "private": true,
+  "devDependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/cli": "^8.6.3",
+    "@capacitor/core": "^9.1.1"
+  }
+}

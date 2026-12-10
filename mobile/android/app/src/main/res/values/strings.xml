@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">السلطنة للحسابات</string>
+    <string name="title_activity_main">السلطنة للحسابات</string>
+    <string name="package_name">com.abualbanat.sultana</string>
+    <string name="custom_url_scheme">com.abualbanat.sultana</string>
+</resources>

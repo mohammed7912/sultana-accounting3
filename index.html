@@ -601,7 +601,7 @@ VIEWS.products=pg=>{const st=stockState();const f=tabState.prodF||{q:'',s:''};
  $('#imp').onclick=()=>$('#impf').click();
  $('#impf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{const buf=r.result;
    if(/\.xlsx$/i.test(f.name)||new Uint8Array(buf,0,2)[0]===0x50&&new Uint8Array(buf,0,2)[1]===0x4B){try{const rows=await readXlsx(buf);importRows(rows)}catch(err){toast('تعذّر قراءة ملف Excel: '+err.message,'err')}}
-   else{let t=new TextDecoder('utf-8').decode(buf);if(t.includes('�'))try{t=new TextDecoder('windows-1256').decode(buf)}catch(_){}importItems(t)}};r.readAsArrayBuffer(f);e.target.value=''};
+   else{let t=new TextDecoder('utf-8').decode(buf);if(t.includes('\uFFFD'))try{t=new TextDecoder('windows-1256').decode(buf)}catch(_){}importItems(t)}};r.readAsArrayBuffer(f);e.target.value=''};
  pg.onclick=e=>{const b=e.target.closest('[data-e],[data-mv]');if(!b)return;if(b.dataset.mv)itemCard(b.dataset.mv);else itemDlg(item(b.dataset.e))}};
 function itemCard(id){const it=item(id);if(!it)return;const st=stockState();
  const mv=st.moves.filter(m=>m.item==id).slice();
@@ -1624,7 +1624,7 @@ VIEWS.parties=pg=>{const f=tabState.pf||(tabState.pf={t:'',q:'',s:'a'});
  $('#ex').onclick=()=>exportTable('#partbl','العملاء والموردين');
  $('#tpl').onclick=()=>download('نموذج-العملاء-والموردين.csv','﻿الاسم,النوع,الهاتف,العنوان,حد الائتمان,الرصيد الافتتاحي\nبقالة النور,عميل,0912345678,أم درمان,50000,0\nشركة الأمل للتوريد,مورد,0998765432,الخرطوم بحري,0,120000\n','text/csv;charset=utf-8');
  $('#imp').onclick=()=>$('#impf').click();
- $('#impf').onchange=e=>{const file=e.target.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{let txt=new TextDecoder('utf-8').decode(r.result);if(txt.includes('�'))try{txt=new TextDecoder('windows-1256').decode(r.result)}catch(_){}importParties(txt)};r.readAsArrayBuffer(file);e.target.value=''};
+ $('#impf').onchange=e=>{const file=e.target.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{let txt=new TextDecoder('utf-8').decode(r.result);if(txt.includes('\uFFFD'))try{txt=new TextDecoder('windows-1256').decode(r.result)}catch(_){}importParties(txt)};r.readAsArrayBuffer(file);e.target.value=''};
  pg.onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
   if(D.t!=null&&b.closest('.tabs')){f.t=D.t;VIEWS.parties(pg)}
   if(D.np)partyDlg({type:D.np});
