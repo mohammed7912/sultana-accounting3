@@ -18,6 +18,8 @@ small{opacity:.7;line-height:1.7;max-width:460px}
 <div class="u" id="u">...</div>
 <div class="row"><button class="g" id="open">فتح في المتصفح</button><button class="p" id="hide">إخفاء النافذة</button></div>
 <div class="box"><div style="margin-bottom:6px">رقم المنفذ</div><div class="row"><input id="port" type="number" min="1024" max="65535"><button class="p" id="setport">حفظ وإعادة التشغيل</button></div><small id="pnote"></small></div>
+<div class="box" id="lanbox"><div style="margin-bottom:6px;font-weight:700">📱 مشاركة مع الهاتف (نفس شبكة WiFi)</div>
+<div id="lanwrap"><small>جارٍ الكشف عن عنوان الشبكة…</small></div></div>
 <button class="r" id="quit" style="margin-top:4px">إيقاف البرنامج وإغلاق الخادم</button>
 <small>أبقِ هذه النافذة (أو أيقونة شريط المهام) مفتوحة أثناء العمل. إغلاقها يوقف الخادم. البيانات محفوظة على هذا الجهاز وتبقى بعد إغلاق المتصفح.</small>
 <script>
@@ -29,4 +31,17 @@ document.getElementById('hide').onclick=()=>host.hide();
 document.getElementById('quit').onclick=()=>host.quit();
 document.getElementById('setport').onclick=async()=>{const v=document.getElementById('port').value;const r=await host.setPort(v);if(r&&!r.ok)document.getElementById('pnote').textContent=r.msg;};
 refresh();
+async function loadLan(){
+ try{const d=await host.lan();const w=document.getElementById('lanwrap');
+  if(!d.urls||!d.urls.length){w.innerHTML='<small>تعذّر الكشف عن عنوان الشبكة. تأكد من اتصال الكمبيوتر بشبكة WiFi.</small>';return;}
+  const main=d.urls[0];
+  w.innerHTML=(d.qr?('<img src="'+d.qr+'" alt="QR" style="width:180px;height:180px;background:#fff;border-radius:10px;padding:6px">'):'')+
+   '<div class="u" id="lanu" style="margin-top:8px">'+main+'</div>'+
+   '<div class="row"><button class="p" id="copylan">نسخ الرابط</button></div>'+
+   (d.urls.length>1?('<small>عناوين أخرى: '+d.urls.slice(1).join('  •  ')+'</small>'):'')+
+   '<small>على الهاتف: افتح متصفح Chrome وامسح رمز QR أو اكتب العنوان أعلاه. يجب أن يكون الهاتف على نفس شبكة WiFi، والكمبيوتر مشغّلاً. استخدمه على شبكة موثوقة فقط.</small>';
+  const cb=document.getElementById('copylan');if(cb)cb.onclick=()=>{navigator.clipboard.writeText(main);cb.textContent='تم النسخ ✓';setTimeout(()=>cb.textContent='نسخ الرابط',1500);};
+ }catch(e){document.getElementById('lanwrap').innerHTML='<small>تعذّر الكشف عن عنوان الشبكة.</small>';}
+}
+loadLan();
 </script></body></html>

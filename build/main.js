@@ -2,6 +2,8 @@ const { app, BrowserWindow, shell, ipcMain, dialog, Tray, Menu, nativeImage } = 
 const path = require('path');
 const fs = require('fs');
 const { execFile } = require('child_process');
+const os = require('os');
+let QRCode=null; try{ QRCode=require('qrcode'); }catch(e){}
 const { startServer } = require('./server');
 const DEFAULT_PORT = 8080;
 let win, server, tray, ACTUAL_PORT = DEFAULT_PORT, quitting = false;
@@ -56,7 +58,7 @@ else {
   async function boot() {
     const dataFile = path.join(app.getPath('userData'), 'sultana-data.json');
     try {
-      server = await listenWithFallback({ appDir: __dirname, dataFile, host: '127.0.0.1' }, wantedPort());
+      server = await listenWithFallback({ appDir: __dirname, dataFile, host: '0.0.0.0' }, wantedPort());
     } catch (e) {
       try { dialog.showErrorBox('السلطنة', 'تعذّر تشغيل الخادم: ' + (e && e.message || e)); } catch (_) {}
       app.quit(); return;
@@ -78,6 +80,23 @@ else {
 
   ipcMain.handle('open-browser', openBrowser);
   ipcMain.handle('get-info', () => ({ url: url(), port: ACTUAL_PORT, wanted: wantedPort() }));
+  function lanIPs() {
+    const out = [];
+    try {
+      const ifs = os.networkInterfaces();
+      for (const name in ifs) for (const ni of ifs[name]) {
+        if (ni.family === 'IPv4' && !ni.internal) out.push(ni.address);
+      }
+    } catch (e) {}
+    return out;
+  }
+  ipcMain.handle('get-lan', async () => {
+    const ips = lanIPs();
+    const urls = ips.map(ip => `http://${ip}:${ACTUAL_PORT}/`);
+    let qr = '';
+    if (QRCode && urls[0]) { try { qr = await QRCode.toDataURL(urls[0], { margin: 1, width: 240 }); } catch (e) {} }
+    return { urls, qr, port: ACTUAL_PORT };
+  });
   ipcMain.handle('hide', () => { if (alive(win)) win.hide(); });
   ipcMain.handle('quit', () => { quitting = true; app.quit(); });
   ipcMain.handle('set-port', (_e, p) => {
