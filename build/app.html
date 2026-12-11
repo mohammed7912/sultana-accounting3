@@ -137,7 +137,7 @@ tr:hover td{background:light-dark(#faf7f9,#2a2230)}
 <script>
 {
 /* ================== الأساسيات ================== */
-const VER='3.5.0';
+const VER='4.3.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -148,6 +148,17 @@ const now=()=>new Date().toLocaleString('en-GB');
 const SERVER=(typeof window!=='undefined'&&!!window.__SULTANA_SERVER__);
 function snapshot(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('sultana')===0)o[k]=localStorage.getItem(k)}}catch(e){}return o}
 let _syncT=null;
+async function shareToPhone(){
+ if(!SERVER){toast('هذه الميزة تعمل في نسخة الكمبيوتر فقط','err');return}
+ let d={};try{d=await (await fetch('/api/lan')).json();}catch(e){}
+ if(!d.urls||!d.urls.length){modal('مشاركة مع الهاتف','<p>تعذّر الكشف عن عنوان الشبكة. تأكد من اتصال الكمبيوتر بشبكة WiFi.</p>',[{t:'إغلاق'}]);return}
+ const main=d.urls[0];
+ const body=`<div style="text-align:center">${d.qr?`<img src="${d.qr}" alt="QR" style="width:200px;height:200px;background:#fff;border-radius:12px;padding:8px">`:''}
+  <div class="u" id="lanurl" style="direction:ltr;background:#f7eef2;color:#8a1c4a;padding:10px;border-radius:10px;margin:10px 0;font-family:monospace;font-size:16px">${esc(main)}</div>
+  ${d.urls.length>1?`<div class="mut" style="font-size:.85em">عناوين أخرى: ${esc(d.urls.slice(1).join('  •  '))}</div>`:''}
+  <p class="mut" style="margin-top:8px">على الهاتف: افتح متصفح Chrome وامسح رمز QR أو اكتب العنوان أعلاه.<br>يجب أن يكون الهاتف على نفس شبكة WiFi والكمبيوتر مشغّلاً. استخدمه على شبكة موثوقة فقط.</p></div>`;
+ modal('📱 مشاركة مع الهاتف',body,[{t:'نسخ الرابط',f:()=>{try{navigator.clipboard.writeText(main);toast('تم نسخ الرابط')}catch(e){}return false}},{t:'إغلاق',c:'p'}]);
+}
 function serverPush(){if(!SERVER)return;clearTimeout(_syncT);_syncT=setTimeout(()=>{try{fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(snapshot())}).catch(()=>{})}catch(e){}},400)}
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);if(typeof SERVER!=='undefined'&&SERVER&&String(k).indexOf('sultana')===0)serverPush();return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 
@@ -496,11 +507,12 @@ function shell(){if(!me){loginView();return}
  $('#root').innerHTML=`<div class="app"><aside id="side"><div class="brand"><div class="logo">${s.logo?`<img src="${esc(s.logo)}" alt="">`:'س'}</div><div><b>السلطنة</b><small>الحسابات والمبيعات والمخزون</small></div></div>
  <nav class="nav">${(()=>{const cur=location.hash.slice(1)||'dash';return NAV.map(g=>{const ls=g[1].filter(x=>can(x[0]));if(!ls.length)return '';const open=(g[0] in navOpen)?navOpen[g[0]]:ls.some(x=>x[0]===cur);return `<div class="navg${open?' open':''}" data-g="${esc(g[0])}"><button type="button" class="navh">${esc(g[0])}<span class="chev">▾</span></button><div class="navitems">${ls.map(x=>`<a href="#${x[0]}" data-p="${x[0]}"><i>${x[1]}</i>${esc(PAGES[x[0]])}</a>`).join('')}</div></div>`}).join('')})()}</nav>
  <div class="side-foot">● النظام جاهز للعمل<br>البيانات محفوظة على هذا الجهاز</div></aside>
- <main><div class="top"><button class="btn menu-btn" id="mb" aria-label="القائمة">☰</button><h1 id="ttl"></h1><button class="kbtn" id="ks">⌕ بحث سريع Ctrl K</button><span class="who">● ${esc(me.name)}</span><button class="btn s" id="lo">↪ خروج</button></div>
+ <main><div class="top"><button class="btn menu-btn" id="mb" aria-label="القائمة">☰</button><h1 id="ttl"></h1><button class="kbtn" id="ks">⌕ بحث سريع Ctrl K</button><span class="who">● ${esc(me.name)}</span>${SERVER?'<button class="btn s" id="sharep" title="مشاركة مع الهاتف عبر الشبكة">📱 الهاتف</button>':''}<button class="btn s" id="lo">↪ خروج</button></div>
  ${LIC.status==='trial'?`<div class="note w" style="margin:0;border-radius:0;display:flex;gap:10px;align-items:center"><span>نسخة تجريبية — متبقٍ <b>${LIC.daysLeft}</b> يوم.</span><button class="btn s p" id="actb">تفعيل البرنامج</button></div>`:''}
  <div class="page" id="pg"></div>
  <div class="status"><span><span class="dot"></span>النظام متصل</span><span>الإصدار ${VER}</span><span>القاعدة المفتوحة: <b>${esc(dbn)}</b></span><span>المنشأة: ${esc(s.name)}</span><span class="sp"></span><span>السلطنة للحسابات والمبيعات المتكامل</span></div></main></div>`;
  $('#lo').onclick=()=>{log('تسجيل خروج');save();me=null;try{sessionStorage.removeItem('sultana_me')}catch(e){}shell()};
+ {const sp=$('#sharep');if(sp)sp.onclick=shareToPhone;}
  $('#mb').onclick=()=>$('#side').classList.toggle('open');$('#ks').onclick=quickSearch;const ab=$('#actb');if(ab)ab.onclick=()=>licenseView(true);
  document.querySelectorAll('.navh').forEach(h=>h.onclick=()=>{const g=h.parentElement;g.classList.toggle('open');navOpen[g.dataset.g]=g.classList.contains('open')});route()}
 let ED=null,tabState={},navOpen={};
@@ -601,7 +613,7 @@ VIEWS.products=pg=>{const st=stockState();const f=tabState.prodF||{q:'',s:''};
  $('#imp').onclick=()=>$('#impf').click();
  $('#impf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{const buf=r.result;
    if(/\.xlsx$/i.test(f.name)||new Uint8Array(buf,0,2)[0]===0x50&&new Uint8Array(buf,0,2)[1]===0x4B){try{const rows=await readXlsx(buf);importRows(rows)}catch(err){toast('تعذّر قراءة ملف Excel: '+err.message,'err')}}
-   else{let t=new TextDecoder('utf-8').decode(buf);if(t.includes('�'))try{t=new TextDecoder('windows-1256').decode(buf)}catch(_){}importItems(t)}};r.readAsArrayBuffer(f);e.target.value=''};
+   else{let t=new TextDecoder('utf-8').decode(buf);if(t.includes('\uFFFD'))try{t=new TextDecoder('windows-1256').decode(buf)}catch(_){}importItems(t)}};r.readAsArrayBuffer(f);e.target.value=''};
  pg.onclick=e=>{const b=e.target.closest('[data-e],[data-mv]');if(!b)return;if(b.dataset.mv)itemCard(b.dataset.mv);else itemDlg(item(b.dataset.e))}};
 function itemCard(id){const it=item(id);if(!it)return;const st=stockState();
  const mv=st.moves.filter(m=>m.item==id).slice();
@@ -1624,7 +1636,7 @@ VIEWS.parties=pg=>{const f=tabState.pf||(tabState.pf={t:'',q:'',s:'a'});
  $('#ex').onclick=()=>exportTable('#partbl','العملاء والموردين');
  $('#tpl').onclick=()=>download('نموذج-العملاء-والموردين.csv','﻿الاسم,النوع,الهاتف,العنوان,حد الائتمان,الرصيد الافتتاحي\nبقالة النور,عميل,0912345678,أم درمان,50000,0\nشركة الأمل للتوريد,مورد,0998765432,الخرطوم بحري,0,120000\n','text/csv;charset=utf-8');
  $('#imp').onclick=()=>$('#impf').click();
- $('#impf').onchange=e=>{const file=e.target.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{let txt=new TextDecoder('utf-8').decode(r.result);if(txt.includes('�'))try{txt=new TextDecoder('windows-1256').decode(r.result)}catch(_){}importParties(txt)};r.readAsArrayBuffer(file);e.target.value=''};
+ $('#impf').onchange=e=>{const file=e.target.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{let txt=new TextDecoder('utf-8').decode(r.result);if(txt.includes('\uFFFD'))try{txt=new TextDecoder('windows-1256').decode(r.result)}catch(_){}importParties(txt)};r.readAsArrayBuffer(file);e.target.value=''};
  pg.onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
   if(D.t!=null&&b.closest('.tabs')){f.t=D.t;VIEWS.parties(pg)}
   if(D.np)partyDlg({type:D.np});
