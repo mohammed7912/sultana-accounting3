@@ -137,7 +137,7 @@ tr:hover td{background:light-dark(#faf7f9,#2a2230)}
 <script>
 {
 /* ================== الأساسيات ================== */
-const VER='4.3.0';
+const VER='4.4.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -368,7 +368,7 @@ function points(pid){let p=0;const L=db.loyalty;const mv=[];
  return{p,mv}}
 
 /* ================== الصلاحيات ================== */
-const PAGES={dash:'لوحة التحكم',products:'دليل المواد',parties:'العملاء والموردين',foundation:'التعريفات الأساسية',pos:'نقطة البيع',presales:'عروض الأسعار وطلبات البيع',maint:'الصيانة والخدمات',sales:'فواتير البيع',returns:'المرتجعات',credit:'ائتمان العملاء',pricing:'الأسعار والعروض والولاء',prepurch:'طلبات وأوامر الشراء',purchases:'فواتير الشراء',settle:'ذمم الموردين والاستحقاقات',opening:'المخزون الافتتاحي',inquiry:'استعلام المخزون والتنبيهات',invops:'تحويل وجرد وتسوية',treasury:'الخزينة والبنوك',vouchers:'سندات القبض والصرف',finopen:'الأرصدة الافتتاحية المالية',reports:'التقارير',preports:'تقارير الأسعار والولاء',unposted:'المستندات غير المرحلة',trash:'سلة المحذوفات',databases:'قواعد البيانات',journal:'القيود اليومية',gledger:'دفتر الأستاذ',trial:'ميزان المراجعة',income:'قائمة الدخل',balance:'الميزانية العمومية',budget:'الميزانية التقديرية',installments:'البيع بالأقساط',partners:'نظام الشركاء',assets:'الأصول الثابتة والإهلاك',cheques:'إدارة الشيكات',payroll:'الرواتب والموظفون',manufacturing:'التصنيع',branches:'الفروع ومراكز التكلفة',currencies:'العملات',closing:'الإقفال السنوي',labels:'طباعة الباركود',backups:'النسخ الاحتياطي',settings:'الإعدادات العامة',design:'تصميم المستندات والافتراضيات',audit:'سجل التدقيق',users:'المستخدمون والصلاحيات',roles:'الأدوار الجاهزة'};
+const PAGES={dash:'لوحة التحكم',products:'دليل المواد',parties:'العملاء والموردين',foundation:'التعريفات الأساسية',pos:'نقطة البيع',presales:'عروض الأسعار وطلبات البيع',maint:'الصيانة والخدمات',sales:'فواتير البيع',returns:'المرتجعات',credit:'ائتمان العملاء',pricing:'الأسعار والعروض والولاء',prepurch:'طلبات وأوامر الشراء',purchases:'فواتير الشراء',settle:'ذمم الموردين والاستحقاقات',opening:'المخزون الافتتاحي',inquiry:'استعلام المخزون والتنبيهات',invops:'تحويل وجرد وتسوية',treasury:'الخزينة والبنوك',vouchers:'سندات القبض والصرف',finopen:'الأرصدة الافتتاحية المالية',reports:'التقارير',preports:'تقارير الأسعار والولاء',unposted:'المستندات غير المرحلة',trash:'سلة المحذوفات',databases:'قواعد البيانات',journal:'القيود اليومية',gledger:'دفتر الأستاذ',trial:'ميزان المراجعة',income:'قائمة الدخل',balance:'الميزانية العمومية',budget:'الميزانية التقديرية',installments:'البيع بالأقساط',partners:'نظام الشركاء',assets:'الأصول الثابتة والإهلاك',cheques:'إدارة الشيكات',payroll:'الرواتب والموظفون',manufacturing:'التصنيع',branches:'الفروع ومراكز التكلفة',currencies:'العملات',closing:'الإقفال السنوي',costcenters:'حسابات التكاليف ومراكز التكلفة',labels:'طباعة الباركود',backups:'النسخ الاحتياطي',settings:'الإعدادات العامة',design:'تصميم المستندات والافتراضيات',audit:'سجل التدقيق',users:'المستخدمون والصلاحيات',roles:'الأدوار الجاهزة'};
 const DEF_ROLES={admin:{n:'مدير النظام',pages:Object.keys(PAGES)},
  accountant:{n:'محاسب',pages:['dash','parties','products','foundation','sales','purchases','returns','treasury','vouchers','finopen','reports','credit','settle','unposted','pricing','preports','presales','prepurch','inquiry','opening','invops','trash']},
  cashier:{n:'كاشير',pages:['dash','parties','pos','sales','returns','inquiry','presales']},
@@ -384,7 +384,7 @@ const NAV=[['الرئيسية',[['dash','⌂'],['parties','♟'],['products','�
  ['المشتريات',[['prepurch','✎'],['purchases','▤'],['settle','↑']]],
  ['المخزون',[['opening','◫'],['inquiry','⌕'],['invops','⇄']]],
  ['الحسابات والتقارير',[['treasury','⛀'],['vouchers','▣'],['finopen','≡'],['reports','▧'],['preports','▨']]],
- ['المحاسبة',[['journal','≣'],['gledger','▦'],['trial','⚖'],['income','↗'],['balance','⊞'],['budget','◰'],['partners','♦'],['installments','⏲'],['assets','◆'],['cheques','▭'],['closing','⟳']]],
+ ['المحاسبة',[['journal','≣'],['gledger','▦'],['trial','⚖'],['income','↗'],['balance','⊞'],['budget','◰'],['partners','♦'],['installments','⏲'],['assets','◆'],['cheques','▭'],['closing','⟳'],['costcenters','⊡']]],
  ['الموظفون والتشغيل',[['payroll','♗'],['manufacturing','⚒'],['branches','⌂'],['currencies','¤'],['labels','‖']]],
  ['المراجعة',[['unposted','◴'],['trash','⌫']]],
  ['النظام',[['databases','⛁'],['backups','⤓'],['settings','⚙'],['design','✐'],['audit','☰'],['users','♙'],['roles','♜']]]];
@@ -1494,6 +1494,41 @@ VIEWS.partners=pg=>{pg.id='pg';const ps=db.partners||[];const tsh=ps.reduce((a,p
   if(b.dataset.draw){partnerTxn(g(b.dataset.draw),'draw');return}
   if(b.dataset.edit){partnerDlg(g(b.dataset.edit));return}
   if(b.dataset.stmt){const p=g(b.dataset.stmt);tabState.reports='statement';tabState.stmt='a'+partnerAcc(p);go('reports');return}};};
+
+/* ===== حسابات التكاليف ومراكز التكلفة ===== */
+function centerPnlAll(from,to){const res={};
+ const add=(key,code,dr,cr)=>{const r=res[key]||(res[key]={rev:0,cogs:0,opex:0});const k=aKind(code);if(k==='revenue')r.rev+=cr-dr;else if(k==='expense'){if(code==='5100')r.cogs+=dr-cr;else r.opex+=dr-cr;}};
+ for(const e of journalRange(from,to)){const key=e.branch||'_none';for(const l of e.lines)add(key,l.code,l.dr,l.cr);}
+ for(const k in res){const x=res[k];x.rev=r2(x.rev);x.cogs=r2(x.cogs);x.opex=r2(x.opex);x.gross=r2(x.rev-x.cogs);x.net=r2(x.gross-x.opex);}
+ return res;}
+VIEWS.costcenters=pg=>{pg.id='pg';const f=accRng();const data=centerPnlAll(f.from,f.to);
+ const centers=(db.branches||[]).slice();const alloc=!!tabState.ccAlloc;
+ const cols=centers.map(c=>({id:String(c.id),name:c.name,...(data[String(c.id)]||{rev:0,cogs:0,opex:0,gross:0,net:0})}));
+ const none={id:'_none',name:'غير مخصّص',...(data['_none']||{rev:0,cogs:0,opex:0,gross:0,net:0})};
+ // توزيع المصروفات غير المخصّصة حسب الإيراد
+ let allocNote='';
+ if(alloc&&none.opex>0){const totRev=cols.reduce((a,c)=>a+c.rev,0);
+  if(totRev>0){for(const c of cols){const share=r2(none.opex*c.rev/totRev);c.allocOpex=share;c.opex=r2(c.opex+share);c.net=r2(c.gross-c.opex);}none.opex=0;none.net=r2(none.gross);allocNote='تم توزيع المصروفات غير المخصّصة على المراكز حسب نسبة الإيراد.';}
+  else allocNote='لا يمكن التوزيع: لا يوجد إيراد مخصّص للمراكز.';}
+ const all=[...cols]; if(none.rev||none.cogs||none.opex||none.gross) all.push(none);
+ const tot={rev:0,cogs:0,opex:0,gross:0,net:0};for(const c of all){tot.rev+=c.rev;tot.cogs+=c.cogs;tot.opex+=c.opex;tot.gross+=c.gross;tot.net+=c.net;}
+ for(const k in tot)tot[k]=r2(tot[k]);
+ const rows=[['الإيرادات','rev'],['تكلفة المبيعات','cogs'],['مجمل الربح','gross'],['المصروفات التشغيلية','opex'],['صافي الربح','net']];
+ const th=all.map(c=>`<th class="n">${esc(c.name)}</th>`).join('')+'<th class="n">الإجمالي</th>';
+ const body=rows.map(([lbl,key])=>{const strong=(key==='gross'||key==='net');
+  return `<tr${strong?' style="font-weight:700;background:#f7eef2"':''}><td>${lbl}</td>${all.map(c=>`<td class="n" ${key==='net'?`style="color:${c.net>=0?'var(--pri)':'#b00'}"`:''}>${fm(c[key])}</td>`).join('')}<td class="n">${fm(tot[key])}</td></tr>`;}).join('');
+ pg.innerHTML=`<div class="card"><div class="row"><h3 style="margin:0">حسابات التكاليف ومراكز التكلفة</h3><span class="sp"></span><button class="btn" id="addcc">＋ مركز تكلفة</button></div>${rngBar()}
+  <p class="mut">ربحية كل مركز تكلفة (فرع/قسم) خلال الفترة. تُصنَّف المستندات على المراكز من حقل «الفرع / مركز التكلفة» عند الإدخال.</p>
+  <label class="c" style="margin-bottom:8px"><input type="checkbox" id="ccalloc" ${alloc?'checked':''}><span>توزيع المصروفات غير المخصّصة على المراكز حسب نسبة الإيراد</span></label>
+  ${allocNote?`<div class="note">${esc(allocNote)}</div>`:''}
+  <div class="tbl"><table id="rtbl"><thead><tr><th>البند</th>${th}</tr></thead><tbody>${all.length?body:'<tr><td colspan="99" class="empty">لا توجد حركات في الفترة</td></tr>'}</tbody></table></div>
+  ${alloc&&cols.some(c=>c.allocOpex)?`<div class="totals">${cols.filter(c=>c.allocOpex).map(c=>`<span>${esc(c.name)} — مصروفات موزّعة</span><b>${fm(c.allocOpex)}</b>`).join('')}</div>`:''}
+  <div class="totals"><span>عدد المراكز</span><b>${centers.length}</b><span>إجمالي صافي الربح</span><b class="big" style="color:${tot.net>=0?'var(--pri)':'#b00'}">${fm(tot.net)}</b></div></div>`;
+ bindRng(pg,VIEWS.costcenters);
+ const cb=$('#ccalloc');if(cb)cb.onchange=()=>{tabState.ccAlloc=cb.checked;VIEWS.costcenters(pg);};
+ pg.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='addcc'){formDlg('مركز تكلفة / فرع',[{k:'name',l:'الاسم',req:1}],{},o=>{o.id=nid();db.branches.push(o);save();VIEWS.costcenters(pg)});return}
+  if(b.id==='apr')accPrint('حسابات التكاليف ومراكز التكلفة','من '+f.from+' إلى '+f.to,pg.querySelector('.tbl').innerHTML);};};
 
 /* ===== شاشات المحاسبة ===== */
 function accRng(){const f=tabState.acf||(tabState.acf={from:addDays(today(),-30),to:today()});return f;}
