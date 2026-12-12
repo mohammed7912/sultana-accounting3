@@ -137,7 +137,7 @@ tr:hover td{background:light-dark(#faf7f9,#2a2230)}
 <script>
 {
 /* ================== الأساسيات ================== */
-const VER='4.6.0';
+const VER='4.7.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -1519,6 +1519,21 @@ function centerPnlAll(from,to){const res={};
  for(const e of journalRange(from,to)){const key=e.branch||'_none';for(const l of e.lines)add(key,l.code,l.dr,l.cr);}
  for(const k in res){const x=res[k];x.rev=r2(x.rev);x.cogs=r2(x.cogs);x.opex=r2(x.opex);x.gross=r2(x.rev-x.cogs);x.net=r2(x.gross-x.opex);}
  return res;}
+function ccDrill(branchKey,kind){const f=accRng();const rows=[];
+ const label=kind==='rev'?'الإيرادات':kind==='cogs'?'تكلفة المبيعات':'المصروفات التشغيلية';
+ for(const e of journalRange(f.from,f.to)){const bk=e.branch||'_none';if(branchKey!=='_all'&&bk!==branchKey)continue;
+  for(const l of e.lines){const k=aKind(l.code);let amt=0,inc=false;
+   if(kind==='rev'&&k==='revenue'){amt=l.cr-l.dr;inc=true;}
+   else if(kind==='cogs'&&l.code==='5100'){amt=l.dr-l.cr;inc=true;}
+   else if(kind==='opex'&&k==='expense'&&l.code!=='5100'){amt=l.dr-l.cr;inc=true;}
+   if(inc&&Math.abs(amt)>0.001)rows.push({date:e.date,no:e.no,id:e.id,code:l.code,name:aName(l.code),amt:r2(amt)});}}
+ rows.sort((a,b)=>Math.abs(b.amt)-Math.abs(a.amt));
+ const tot=r2(rows.reduce((a,x)=>a+x.amt,0));
+ const cname=branchKey==='_all'?'الإجمالي':branchKey==='_none'?'غير مخصّص':((db.branches.find(x=>String(x.id)===String(branchKey))||{}).name||'');
+ const body=table([{l:'التاريخ',f:x=>esc(x.date)},{l:'المستند',f:x=>x.id?`<a href="#" data-open="${x.id}" style="color:var(--pri)">${esc(x.no)}</a>`:esc(x.no)},{l:'الحساب',f:x=>esc(x.code)+' · '+esc(x.name)},{l:'المبلغ',n:1,f:x=>fm(x.amt)}],rows,'لا توجد حركات','rtbl')+`<div class="totals"><span>الإجمالي</span><b>${fm(tot)}</b></div>`;
+ const w=modal(label+' — '+cname,body,[{t:'إغلاق',c:'p'}],true);
+ w.addEventListener('click',ev=>{const a=ev.target.closest('a[data-open]');if(a){ev.preventDefault();const d=db.docs.find(x=>x.id==a.dataset.open);w.remove();if(d)openDoc(d);}});
+}
 VIEWS.costcenters=pg=>{pg.id='pg';const f=accRng();const data=centerPnlAll(f.from,f.to);
  const centers=(db.branches||[]).slice();const alloc=!!tabState.ccAlloc;
  const cols=centers.map(c=>({id:String(c.id),name:c.name,...(data[String(c.id)]||{rev:0,cogs:0,opex:0,gross:0,net:0})}));
@@ -1534,9 +1549,10 @@ VIEWS.costcenters=pg=>{pg.id='pg';const f=accRng();const data=centerPnlAll(f.fro
  const rows=[['الإيرادات','rev'],['تكلفة المبيعات','cogs'],['مجمل الربح','gross'],['المصروفات التشغيلية','opex'],['صافي الربح','net']];
  const th=all.map(c=>`<th class="n">${esc(c.name)}</th>`).join('')+'<th class="n">الإجمالي</th>';
  const body=rows.map(([lbl,key])=>{const strong=(key==='gross'||key==='net');
-  return `<tr${strong?' style="font-weight:700;background:#f7eef2"':''}><td>${lbl}</td>${all.map(c=>`<td class="n" ${key==='net'?`style="color:${c.net>=0?'var(--pri)':'#b00'}"`:''}>${fm(c[key])}</td>`).join('')}<td class="n">${fm(tot[key])}</td></tr>`;}).join('');
+  const dd=['rev','cogs','opex'].includes(key);
+  return `<tr${strong?' style="font-weight:700;background:#f7eef2"':''}><td>${lbl}</td>${all.map(c=>`<td class="n" ${key==='net'?`style="color:${c.net>=0?'var(--pri)':'#b00'}"`:''}${dd&&Math.abs(c[key])>0.001?` data-dd="${c.id}|${key}" style="cursor:pointer;text-decoration:underline;text-decoration-style:dotted" title="عرض الحركات"`:''}>${fm(c[key])}</td>`).join('')}<td class="n"${dd&&Math.abs(tot[key])>0.001?` data-dd="_all|${key}" style="cursor:pointer;text-decoration:underline;text-decoration-style:dotted" title="عرض الحركات"`:''}>${fm(tot[key])}</td></tr>`;}).join('');
  pg.innerHTML=`<div class="card"><div class="row"><h3 style="margin:0">حسابات التكاليف ومراكز التكلفة</h3><span class="sp"></span><button class="btn" id="addcc">＋ مركز تكلفة</button></div>${rngBar()}
-  <p class="mut">ربحية كل مركز تكلفة (فرع/قسم) خلال الفترة. تُصنَّف المستندات على المراكز من حقل «الفرع / مركز التكلفة» عند الإدخال.</p>
+  <p class="mut">ربحية كل مركز تكلفة (فرع/قسم) خلال الفترة. اضغط أي رقم (إيرادات/تكلفة/مصروفات) لعرض المستندات المكوّنة له وفتح أيٍّ منها.</p>
   <label class="c" style="margin-bottom:8px"><input type="checkbox" id="ccalloc" ${alloc?'checked':''}><span>توزيع المصروفات غير المخصّصة على المراكز حسب نسبة الإيراد</span></label>
   ${allocNote?`<div class="note">${esc(allocNote)}</div>`:''}
   <div class="tbl"><table id="rtbl"><thead><tr><th>البند</th>${th}</tr></thead><tbody>${all.length?body:'<tr><td colspan="99" class="empty">لا توجد حركات في الفترة</td></tr>'}</tbody></table></div>
@@ -1544,7 +1560,7 @@ VIEWS.costcenters=pg=>{pg.id='pg';const f=accRng();const data=centerPnlAll(f.fro
   <div class="totals"><span>عدد المراكز</span><b>${centers.length}</b><span>إجمالي صافي الربح</span><b class="big" style="color:${tot.net>=0?'var(--pri)':'#b00'}">${fm(tot.net)}</b></div></div>`;
  bindRng(pg,VIEWS.costcenters);
  const cb=$('#ccalloc');if(cb)cb.onchange=()=>{tabState.ccAlloc=cb.checked;VIEWS.costcenters(pg);};
- pg.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ pg.onclick=e=>{const dc=e.target.closest('[data-dd]');if(dc){const a=dc.dataset.dd.split('|');ccDrill(a[0],a[1]);return}const b=e.target.closest('button');if(!b)return;
   if(b.id==='addcc'){formDlg('مركز تكلفة / فرع',[{k:'name',l:'الاسم',req:1}],{},o=>{o.id=nid();db.branches.push(o);save();VIEWS.costcenters(pg)});return}
   if(b.id==='apr')accPrint('حسابات التكاليف ومراكز التكلفة','من '+f.from+' إلى '+f.to,pg.querySelector('.tbl').innerHTML);};};
 
