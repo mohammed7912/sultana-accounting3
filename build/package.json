@@ -1,7 +1,7 @@
 {
   "name": "sultana-accounting",
   "productName": "السلطنة للحسابات والمخزون",
-  "version": "4.4.0",
+  "version": "4.5.0",
   "description": "السلطنة للحسابات والمبيعات والمخزون",
   "author": "Mohammed Elrasheed",
   "main": "main.js",
