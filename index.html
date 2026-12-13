@@ -137,7 +137,7 @@ tr:hover td{background:light-dark(#faf7f9,#2a2230)}
 <script>
 {
 /* ================== الأساسيات ================== */
-const VER='4.9.0';
+const VER='4.10.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -160,7 +160,9 @@ function applyLang(){try{_LANG=(S&&S()&&S().lang)||'ar';}catch(e){_LANG='ar';}
  document.documentElement.lang=_LANG;document.documentElement.dir=_LANG==='en'?'ltr':'rtl';
  if(_LANG==='en')_translate(document.body);}
 function startTranslator(){if(_mo)return;_mo=new MutationObserver(()=>{if(_LANG!=='en')return;clearTimeout(_moT);_moT=setTimeout(()=>{try{_mo.disconnect();_translate(document.body);}finally{_mo.observe(document.body,{childList:true,subtree:true,characterData:true});}},40);});_mo.observe(document.body,{childList:true,subtree:true,characterData:true});}
-function toggleLang(){try{const st=S();st.lang=(st.lang==='en')?'ar':'en';save();}catch(e){}location.reload();}
+function toggleLang(){try{const st=S();st.lang=(st.lang==='en')?'ar':'en';LS.set(curKey,JSON.stringify(db));}catch(e){}
+ if(typeof SERVER!=='undefined'&&SERVER){let done=false;const go=()=>{if(done)return;done=true;location.reload()};setTimeout(go,1500);try{fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(snapshot())}).then(go,go)}catch(e){go()}}
+ else location.reload();}
 
 function snapshot(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('sultana')===0)o[k]=localStorage.getItem(k)}}catch(e){}return o}
 let _syncT=null;
