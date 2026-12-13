@@ -137,7 +137,7 @@ tr:hover td{background:light-dark(#faf7f9,#2a2230)}
 <script>
 {
 /* ================== الأساسيات ================== */
-const VER='4.12.0';
+const VER='4.13.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -157,10 +157,9 @@ function _translate(root){if(_LANG!=='en')return;if(!_trx)_buildTrx();
  try{root.querySelectorAll('[placeholder],[title]').forEach(el=>{['placeholder','title'].forEach(a=>{const x=el.getAttribute(a);if(x&&/[\u0600-\u06FF]/.test(x)){const nx=x.replace(_trx,m=>DICT_EN[m]||m);if(nx!==x)el.setAttribute(a,nx)}})})}catch(e){}
 }
 function _trStr(s){if(_LANG!=='en'||!s)return s;if(!_trx)_buildTrx();return String(s).replace(_trx,m=>DICT_EN[m]||m);}
-function applyLang(){try{_LANG=(S&&S()&&S().lang)||'ar';}catch(e){_LANG='ar';}
- document.documentElement.lang=_LANG;document.documentElement.dir=_LANG==='en'?'ltr':'rtl';
- try{document.title=(_LANG==='en')?'Sultana — Accounting & Inventory':'السلطنة للحسابات والمخزون';}catch(e){}
- if(_LANG==='en')_translate(document.body);}
+function applyLang(){_LANG='ar';try{if(S&&S()&&S().lang!=='ar')S().lang='ar';}catch(e){}
+ document.documentElement.lang='ar';document.documentElement.dir='rtl';
+ try{document.title='السلطنة للحسابات والمخزون';}catch(e){}}
 function startTranslator(){if(_mo)return;_mo=new MutationObserver(()=>{if(_LANG!=='en')return;clearTimeout(_moT);_moT=setTimeout(()=>{try{_mo.disconnect();_translate(document.body);}finally{_mo.observe(document.body,{childList:true,subtree:true,characterData:true});}},40);});_mo.observe(document.body,{childList:true,subtree:true,characterData:true});}
 function toggleLang(){try{const st=S();st.lang=(st.lang==='en')?'ar':'en';LS.set(curKey,JSON.stringify(db));}catch(e){}
  if(typeof SERVER!=='undefined'&&SERVER){let done=false;const go=()=>{if(done)return;done=true;location.reload()};setTimeout(go,1500);try{fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(snapshot())}).then(go,go)}catch(e){go()}}
@@ -533,7 +532,7 @@ function shell(){if(!me){loginView();return}
  $('#root').innerHTML=`<div class="app"><aside id="side"><div class="brand"><div class="logo">${s.logo?`<img src="${esc(s.logo)}" alt="">`:'س'}</div><div><b>السلطنة</b><small>الحسابات والمبيعات والمخزون</small></div></div>
  <nav class="nav">${(()=>{const cur=location.hash.slice(1)||'dash';return NAV.map(g=>{const ls=g[1].filter(x=>can(x[0]));if(!ls.length)return '';const open=(g[0] in navOpen)?navOpen[g[0]]:ls.some(x=>x[0]===cur);return `<div class="navg${open?' open':''}" data-g="${esc(g[0])}"><button type="button" class="navh">${esc(g[0])}<span class="chev">▾</span></button><div class="navitems">${ls.map(x=>`<a href="#${x[0]}" data-p="${x[0]}"><i>${x[1]}</i>${esc(PAGES[x[0]])}</a>`).join('')}</div></div>`}).join('')})()}</nav>
  <div class="side-foot">● النظام جاهز للعمل<br>البيانات محفوظة على هذا الجهاز</div></aside>
- <main><div class="top"><button class="btn menu-btn" id="mb" aria-label="القائمة">☰</button><h1 id="ttl"></h1><button class="kbtn" id="ks">⌕ بحث سريع Ctrl K</button><span class="who">● ${esc(me.name)}</span><button class="btn s" id="lang" title="العربية / English">🌐 ${(S().lang==='en')?'AR':'EN'}</button>${SERVER?'<button class="btn s" id="sharep" title="مشاركة مع الهاتف عبر الشبكة">📱 الهاتف</button>':''}<button class="btn s" id="lo">↪ خروج</button></div>
+ <main><div class="top"><button class="btn menu-btn" id="mb" aria-label="القائمة">☰</button><h1 id="ttl"></h1><button class="kbtn" id="ks">⌕ بحث سريع Ctrl K</button><span class="who">● ${esc(me.name)}</span>${SERVER?'<button class="btn s" id="sharep" title="مشاركة مع الهاتف عبر الشبكة">📱 الهاتف</button>':''}<button class="btn s" id="lo">↪ خروج</button></div>
  ${LIC.status==='trial'?`<div class="note w" style="margin:0;border-radius:0;display:flex;gap:10px;align-items:center"><span>نسخة تجريبية — متبقٍ <b>${LIC.daysLeft}</b> يوم.</span><button class="btn s p" id="actb">تفعيل البرنامج</button></div>`:''}
  <div class="page" id="pg"></div>
  <div class="status"><span><span class="dot"></span>النظام متصل</span><span>الإصدار ${VER}</span><span>القاعدة المفتوحة: <b>${esc(dbn)}</b></span><span>المنشأة: ${esc(s.name)}</span><span class="sp"></span><span>السلطنة للحسابات والمبيعات المتكامل</span></div></main></div>`;

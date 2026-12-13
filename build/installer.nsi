@@ -1,14 +1,14 @@
 Unicode true
 SetCompressor /FINAL zlib
 Name "السلطنة للحسابات والمخزون"
-OutFile "/home/claude/build/dist/Sultana-Accounting-Setup-4.12.0.exe"
+OutFile "/home/claude/build/dist/Sultana-Accounting-Setup-4.13.0.exe"
 InstallDir "$LOCALAPPDATA\Programs\Sultana"
 InstallDirRegKey HKCU "Software\SultanaAccounting" "InstallDir"
 RequestExecutionLevel user
 BrandingText "السلطنة للحسابات والمبيعات المتكامل"
-VIProductVersion "4.12.0.0"
+VIProductVersion "4.13.0.0"
 VIAddVersionKey "ProductName" "Sultana Accounting"
-VIAddVersionKey "FileVersion" "4.12.0"
+VIAddVersionKey "FileVersion" "4.13.0"
 VIAddVersionKey "FileDescription" "Sultana Accounting Setup"
 VIAddVersionKey "LegalCopyright" "Mohammed Elrasheed"
 Page directory
@@ -28,7 +28,7 @@ Section "Install"
   CreateShortCut "$SMPROGRAMS\السلطنة للحسابات\إلغاء التثبيت.lnk" "$INSTDIR\Uninstall.exe"
   WriteRegStr HKCU "Software\SultanaAccounting" "InstallDir" "$INSTDIR"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SultanaAccounting" "DisplayName" "السلطنة للحسابات والمخزون"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SultanaAccounting" "DisplayVersion" "4.12.0"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SultanaAccounting" "DisplayVersion" "4.13.0"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SultanaAccounting" "Publisher" "Mohammed Elrasheed"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SultanaAccounting" "DisplayIcon" "$INSTDIR\icon.ico"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SultanaAccounting" "UninstallString" '"$INSTDIR\Uninstall.exe"'
