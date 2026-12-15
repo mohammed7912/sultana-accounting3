@@ -11,7 +11,8 @@ button{background:#8a1c4a;color:#fff;border:0;border-radius:9px;padding:12px 18p
 .sec{background:#fdecea;color:#b42318;padding:10px;border-radius:8px;font-size:13px;margin-bottom:14px}
 small{color:#6d6470}</style></head><body>
 <div class="box"><h1>مولّد مفاتيح التفعيل — السلطنة</h1><p><small>خاص بالمطوّر فقط — لا تسلّم هذا الملف للعملاء.</small></p>
-<div class="sec">هذا الملف يحمل مفتاح التوقيع الخاص. من يملكه يستطيع إصدار مفاتيح لأي جهاز. احفظه في مكان آمن ولا توزّعه.</div>
+<div class="sec">هذا الملف <b>لا يحتوي</b> على المفتاح الخاص. المفتاح الخاص (ملف sultana-private-key.jwk) يبقى عندك أنت فقط خارج المستودع، ويُحمَّل هنا من جهازك في كل مرة. من يملكه يستطيع إصدار مفاتيح لأي جهاز.</div>
+<label>ملف المفتاح الخاص (.jwk)</label><input type="file" id="kf" accept=".jwk,.json,.txt"><small id="ks">لم يُحمَّل مفتاح بعد.</small>
 <label>اسم المنشأة / العميل</label><input id="n" placeholder="مثال: صيدلية النور">
 <label>رقم الجهاز (ينسخه العميل من شاشة التفعيل)</label><input id="d" placeholder="XXXX-XXXX-XXXX-XXXX" style="direction:ltr">
 <div class="row"><div><label>نوع الترخيص</label><select id="mode" onchange="document.getElementById('ex').style.display=this.value=='date'?'block':'none'"><option value="perp">دائم (بلا انتهاء)</option><option value="date">ينتهي بتاريخ</option></select></div>
@@ -21,13 +22,15 @@ small{color:#6d6470}</style></head><body>
 <div class="warn" id="warn" style="display:none"></div>
 <div class="out" id="out"></div></div>
 <script>
-const PRV={"kty": "EC", "crv": "P-256", "d": "fcQYqRS3RQ5UzaHOmk-7L_QkMdP8l1InSxe67s5h9ew", "x": "7AbzWxQ4M7WASoSaRTsIMx6udPu3PxRtBhetZp3wMWQ", "y": "9u5VCLoFV4Y2he3ElnX38RFYDAkR40k3McHcfbsoMY8"};
+let PRV=null;
 const B32A='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 function b32enc(b){let bits=0,v=0,o='';for(const x of b){v=(v<<8)|x;bits+=8;while(bits>=5){o+=B32A[(v>>>(bits-5))&31];bits-=5}}if(bits)o+=B32A[(v<<(5-bits))&31];return o}
 function dl(name,txt){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download=name;a.click()}
+document.addEventListener('DOMContentLoaded',()=>{document.getElementById('kf').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.kty!=='EC'||!j.d)throw 0;PRV=j;document.getElementById('ks').textContent='تم تحميل المفتاح (في الذاكرة فقط).'}catch(x){PRV=null;document.getElementById('ks').textContent='ملف غير صالح — يجب أن يكون المفتاح الخاص بصيغة JWK.'}}});
 async function gen(){const n=n1.value.trim();const d=dd.value.toUpperCase().replace(/[^A-Z0-9]/g,'');const warn=document.getElementById('warn');warn.style.display='none';
  if(!n){warn.textContent='أدخل اسم المنشأة';warn.style.display='block';return}
  if(d.length<8){warn.textContent='أدخل رقم جهاز صحيح (16 خانة)';warn.style.display='block';return}
+ if(!PRV){warn.textContent='حمّل ملف المفتاح الخاص أولاً';warn.style.display='block';return}
  const mode=document.getElementById('mode').value;let x='';if(mode=='date'){x=document.getElementById('x').value;if(!x){warn.textContent='اختر تاريخ الانتهاء';warn.style.display='block';return}}
  const payload={n,d,x,e:document.getElementById('e').value.trim(),s:Date.now().toString(36)};
  const bytes=new TextEncoder().encode(JSON.stringify(payload));

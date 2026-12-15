@@ -7,11 +7,46 @@ on:
   workflow_dispatch:
 
 jobs:
+  windows:
+    # بناء مثبّت ويندوز: عند رفع وسم v* أو يدوياً فقط
+    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: مزامنة index.html وتوليد الأيقونات
+        shell: bash
+        run: |
+          node scripts/sync-html.js
+          mkdir -p "$RUNNER_TEMP/icons" && cd "$RUNNER_TEMP/icons" && npm init -y >/dev/null && npm i sharp png-to-ico
+          cd "$GITHUB_WORKSPACE" && NODE_PATH="$RUNNER_TEMP/icons/node_modules" node scripts/make-icons.js
+      - name: بناء المثبّت
+        working-directory: build
+        run: |
+          npm install
+          npx electron-builder --win nsis --x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sultana-windows
+          path: build/dist/*.exe
+          if-no-files-found: error
+      - name: إضافة المثبّت إلى Release عند رفع وسم
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/dist/*.exe
+
+
   build:
     runs-on: ubuntu-latest
     steps:
       - name: جلب الكود
         uses: actions/checkout@v4
+
+      - name: مزامنة index.html إلى نسخة أندرويد
+        run: node scripts/sync-html.js
 
       - name: تهيئة Java 21
         uses: actions/setup-java@v4

@@ -37,9 +37,10 @@ async function loadLan(){
   const main=d.urls[0];
   w.innerHTML=(d.qr?('<img src="'+d.qr+'" alt="QR" style="width:180px;height:180px;background:#fff;border-radius:10px;padding:6px">'):'')+
    '<div class="u" id="lanu" style="margin-top:8px">'+main+'</div>'+
-   '<div class="row"><button class="p" id="copylan">نسخ الرابط</button></div>'+
+   '<div class="row"><button class="p" id="copylan">نسخ الرابط</button><button class="r" id="resetlan">إلغاء وصول الأجهزة السابقة</button></div>'+
    (d.urls.length>1?('<small>عناوين أخرى: '+d.urls.slice(1).join('  •  ')+'</small>'):'')+
-   '<small>على الهاتف: افتح متصفح Chrome وامسح رمز QR أو اكتب العنوان أعلاه. يجب أن يكون الهاتف على نفس شبكة WiFi، والكمبيوتر مشغّلاً. استخدمه على شبكة موثوقة فقط.</small>';
+   '<small>على الهاتف: افتح متصفح Chrome وامسح رمز QR أو اكتب العنوان أعلاه. يجب أن يكون الهاتف على نفس شبكة WiFi، والكمبيوتر مشغّلاً. الرابط يحمل رمز وصول سرّياً — لا تشاركه مع أحد.</small>';
+  const rb=document.getElementById('resetlan');if(rb)rb.onclick=()=>{if(confirm('سيتوقف وصول كل الهواتف الحالية وسيُعاد تشغيل الخادم برمز جديد. متابعة؟'))host.resetToken()};
   const cb=document.getElementById('copylan');if(cb)cb.onclick=()=>{navigator.clipboard.writeText(main);cb.textContent='تم النسخ ✓';setTimeout(()=>cb.textContent='نسخ الرابط',1500);};
  }catch(e){document.getElementById('lanwrap').innerHTML='<small>تعذّر الكشف عن عنوان الشبكة.</small>';}
 }

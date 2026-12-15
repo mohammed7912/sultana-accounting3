@@ -1,14 +1,16 @@
 Unicode true
+!define VERSION "4.13.0"
+!define DIST "${__FILEDIR__}\dist"
 SetCompressor /FINAL zlib
 Name "السلطنة للحسابات والمخزون"
-OutFile "/home/claude/build/dist/Sultana-Accounting-Setup-4.13.0.exe"
+OutFile "${DIST}\Sultana-Accounting-Setup-${VERSION}.exe"
 InstallDir "$LOCALAPPDATA\Programs\Sultana"
 InstallDirRegKey HKCU "Software\SultanaAccounting" "InstallDir"
 RequestExecutionLevel user
 BrandingText "السلطنة للحسابات والمبيعات المتكامل"
-VIProductVersion "4.13.0.0"
+VIProductVersion "${VERSION}.0"
 VIAddVersionKey "ProductName" "Sultana Accounting"
-VIAddVersionKey "FileVersion" "4.13.0"
+VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "FileDescription" "Sultana Accounting Setup"
 VIAddVersionKey "LegalCopyright" "Mohammed Elrasheed"
 Page directory
@@ -20,7 +22,7 @@ Section "Install"
   nsExec::Exec 'taskkill /F /IM Sultana.exe'
   Sleep 600
   SetOutPath "$INSTDIR"
-  File /r "/home/claude/build/dist/win-unpacked/*"
+  File /r "${DIST}\win-unpacked\*"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   CreateShortCut "$DESKTOP\السلطنة للحسابات.lnk" "$INSTDIR\Sultana.exe" "" "$INSTDIR\icon.ico" 0
   CreateDirectory "$SMPROGRAMS\السلطنة للحسابات"
@@ -28,7 +30,7 @@ Section "Install"
   CreateShortCut "$SMPROGRAMS\السلطنة للحسابات\إلغاء التثبيت.lnk" "$INSTDIR\Uninstall.exe"
   WriteRegStr HKCU "Software\SultanaAccounting" "InstallDir" "$INSTDIR"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SultanaAccounting" "DisplayName" "السلطنة للحسابات والمخزون"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SultanaAccounting" "DisplayVersion" "4.13.0"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SultanaAccounting" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SultanaAccounting" "Publisher" "Mohammed Elrasheed"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SultanaAccounting" "DisplayIcon" "$INSTDIR\icon.ico"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SultanaAccounting" "UninstallString" '"$INSTDIR\Uninstall.exe"'
@@ -41,7 +43,9 @@ Section "Uninstall"
   Sleep 600
   Delete "$DESKTOP\السلطنة للحسابات.lnk"
   RMDir /r "$SMPROGRAMS\السلطنة للحسابات"
-  RMDir /r "$INSTDIR"
+  ; لا نحذف المجلد كله إلا إذا كان فعلاً مجلد البرنامج (حماية إن اختار المستخدم مجلداً عاماً)
+  IfFileExists "$INSTDIR\Sultana.exe" 0 +2
+    RMDir /r "$INSTDIR"
   DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SultanaAccounting"
   DeleteRegKey HKCU "Software\SultanaAccounting"
 SectionEnd

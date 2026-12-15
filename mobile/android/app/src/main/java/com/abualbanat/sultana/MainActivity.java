@@ -19,6 +19,8 @@ import com.getcapacitor.BridgeActivity;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
+import java.util.regex.Pattern;
+import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
     @Override
@@ -32,11 +34,12 @@ public class MainActivity extends BridgeActivity {
         wv.addJavascriptInterface(new SaveBridge(), "AndroidSaver");
         wv.setDownloadListener((url, ua, cd, mime, len) -> {
             try {
-                String name = URLUtil.guessFileName(url, cd, mime);
+                String name = safeName(URLUtil.guessFileName(url, cd, mime));
                 if (url.startsWith("blob:")) {
-                    String js = "(function(){var x=new XMLHttpRequest();x.open('GET','" + url +
-                        "',true);x.responseType='blob';x.onload=function(){var r=new FileReader();" +
-                        "r.onloadend=function(){AndroidSaver.save(r.result,'" + name + "');};" +
+                    if (!BLOB_URL.matcher(url).matches()) return;
+                    String js = "(function(){var x=new XMLHttpRequest();x.open('GET'," + JSONObject.quote(url) +
+                        ",true);x.responseType='blob';x.onload=function(){var r=new FileReader();" +
+                        "r.onloadend=function(){AndroidSaver.save(r.result," + JSONObject.quote(name) + ");};" +
                         "r.readAsDataURL(x.response);};x.send();})();";
                     wv.evaluateJavascript(js, null);
                 } else if (url.startsWith("data:")) {
@@ -52,6 +55,15 @@ public class MainActivity extends BridgeActivity {
         });
     }
 
+    static final Pattern BLOB_URL = Pattern.compile("^blob:[A-Za-z0-9:/._-]+$");
+
+    static String safeName(String n) {
+        if (n == null) n = "";
+        n = n.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_").replaceAll("^\\.+", "");
+        if (n.length() > 120) n = n.substring(n.length() - 120);
+        return n.isEmpty() ? "sultana-file" : n;
+    }
+
     void toast(final String n) {
         runOnUiThread(() -> Toast.makeText(this, "تم الحفظ في مجلد التنزيلات: " + n, Toast.LENGTH_LONG).show());
     }
@@ -59,7 +71,7 @@ public class MainActivity extends BridgeActivity {
     void saveDataUrl(String dataUrl, String name) throws Exception {
         int comma = dataUrl.indexOf(',');
         byte[] bytes = Base64.decode(dataUrl.substring(comma + 1), Base64.DEFAULT);
-        writeToDownloads(bytes, name);
+        writeToDownloads(bytes, safeName(name));
     }
 
     void writeToDownloads(byte[] bytes, String name) throws Exception {

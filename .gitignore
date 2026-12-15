@@ -8,3 +8,10 @@ mobile/android/.gradle/
 mobile/android/build/
 mobile/android/app/build/
 mobile/android/local.properties
+*.jwk
+*.keystore
+*.pem
+sultana-data.json*
+sultana-token.cfg
+build/icon.png
+build/icon.ico
